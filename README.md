@@ -4,12 +4,12 @@
 | --- | --- |
 | `direct` | 自定义直连域名。部分配置也用它为这些域名选择阿里 DoH。 |
 | `proxy` | 自定义代理域名。 |
-| `rules/ffsb/proxy.list` | FFSB 指定端点的 TCP 443 流量。 |
-| `rules/ffsb/direct.list` | FFSB 服务器地址及 macOS 隧道进程的直连规则。 |
+| `rules/ffsb/proxy.list` | 预留的 FFSB 代理规则列表，当前无条目。 |
+| `rules/ffsb/direct.list` | FFSB 相关域名、IP 网段及 macOS 隧道进程的直连规则。 |
 
 ## FFSB
 
-在 Surge 的 `[Rule]` 中按下面的顺序引用。对于同时匹配的端点，TCP 443 代理规则优先于 IP 直连规则。
+在 Surge 的 `[Rule]` 中按下面的顺序引用。当前 FFSB 端点走直连，包括 TCP 443。请将这两行放在其他 Cloudflare 规则之前。
 
 ```ini
 RULE-SET,https://raw.githubusercontent.com/Z761293629/surge_rule_set/main/rules/ffsb/proxy.list,Proxy,update-interval=86400

@@ -1,8 +1,4 @@
-DOMAIN,link.fufeishangban.com
-DOMAIN,relay-a6.fufeishangban.com
-DOMAIN,relay-o7.fufeishangban.com
-DOMAIN,relay-a8.fufeishangban.com
-DOMAIN,relay-a9.fufeishangban.com
+DOMAIN-SUFFIX,fufeishangban.com
 DOMAIN,stun.cloudflare.com
 DOMAIN,challenges.cloudflare.com
 IP-CIDR,147.93.172.146/32,no-resolve

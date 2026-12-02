@@ -1,41 +1,18 @@
 #!name=FFSB
-#!desc=FFSB 专线共存与本地网络探测（Anthropic 防泄漏 REJECT 保留在主配置）
+#!desc=FFSB 专线共存（Anthropic 防泄漏 REJECT 保留在主配置）
 #!system=mac
 
 [General]
-# FFSB 控制面/中继与 28 个专线域名使用真实 IP，避免 Fake-IP 绕过 utun100 与 tun-excluded-routes
-always-real-ip = %APPEND% claude.ai, *.claude.ai, claude.com, *.claude.com, clau.de, *.clau.de, anthropic.com, *.anthropic.com, claudeusercontent.com, *.claudeusercontent.com, claudemcpclient.com, *.claudemcpclient.com, claudemcpcontent.com, *.claudemcpcontent.com, fufeishangban.com, *.fufeishangban.com, ffsb.sg, *.ffsb.sg, ip.net.coffee, api.ipify.org, icanhazip.com, ifconfig.me, challenges.cloudflare.com, hcaptcha.com, *.hcaptcha.com
-
-# 从 Surge 虚拟网卡排除 FFSB 控制面/入口/中继与 STUN 真实 IP（与下方 IP-CIDR 同步维护）
+# FFSB 域名拿真实 IP，确保命中下方 tun-excluded-routes
+always-real-ip = %APPEND% fufeishangban.com, *.fufeishangban.com, claude.ai, *.claude.ai, anthropic.com, *.anthropic.com
+# 唯一 IP 维护点：从 Surge 虚拟网卡排除 FFSB 控制面/入口/中继/STUN
 tun-excluded-routes = %APPEND% 147.93.172.146/32, 54.179.22.95/32, 185.180.19.82/32, 185.180.19.201/32, 129.221.238.59/32, 18.136.150.190/32, 34.142.222.192/32, 18.141.28.61/32, 103.26.8.31/32, 46.137.223.142/32, 162.159.207.0/32
 
 [Rule]
-# 本地网络探针走 Proxy（与 join.fufeishangban.com 共用 Cloudflare IP，走 DIRECT 会被 utun100 吸走导致界面显示「暂时无法检测」）
+# 本地网络探针走 Proxy（避免与 join 共用 IP 被 utun100 吸走导致显示「暂时无法检测」）
 DOMAIN,wan.fufeishangban.com,Proxy,extended-matching
-
-# FFSB 控制面、中继与 Cloudflare STUN/验证直连（extended-matching 用于匹配 always-real-ip 连接的 TLS SNI）
+# FFSB 域名与后台隧道进程兜底直连（不放 GUI 进程，不碰主配置 REJECT）
 DOMAIN-SUFFIX,fufeishangban.com,DIRECT,extended-matching
 DOMAIN,stun.cloudflare.com,DIRECT,extended-matching
-DOMAIN,challenges.cloudflare.com,DIRECT,extended-matching
-
-# 控制面（link.fufeishangban.com）
-IP-CIDR,147.93.172.146/32,DIRECT,no-resolve
-
-# 隧道入口与中继节点（与 ffsb-doctor.sh SERVER_IPS 及上方 tun-excluded-routes 同步）
-IP-CIDR,54.179.22.95/32,DIRECT,no-resolve
-IP-CIDR,185.180.19.82/32,DIRECT,no-resolve
-IP-CIDR,185.180.19.201/32,DIRECT,no-resolve
-IP-CIDR,129.221.238.59/32,DIRECT,no-resolve
-IP-CIDR,18.136.150.190/32,DIRECT,no-resolve
-IP-CIDR,34.142.222.192/32,DIRECT,no-resolve
-IP-CIDR,18.141.28.61/32,DIRECT,no-resolve
-IP-CIDR,103.26.8.31/32,DIRECT,no-resolve
-
-# 历史/备用节点（含 lk-jcux.fufeishangban.com）
-IP-CIDR,46.137.223.142/32,DIRECT,no-resolve
-IP-CIDR,56.10.168.58/32,DIRECT,no-resolve
-IP-CIDR,168.138.173.107/32,DIRECT,no-resolve
-
-# macOS FFSB 后台隧道进程（不放 GUI 进程，避免断线时绕过主配置 Anthropic REJECT 熔断）
 PROCESS-NAME,/usr/local/bin/ffsb-service,DIRECT
 PROCESS-NAME,/Applications/FFSB.app/Contents/MacOS/ffsb-service,DIRECT

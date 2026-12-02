@@ -1,7 +1,12 @@
+# FFSB 控制面、中继、探测与 Cloudflare STUN/验证域名（不放 Claude/Anthropic，由本机 REJECT 防泄漏兜底）
 DOMAIN-SUFFIX,fufeishangban.com
 DOMAIN,stun.cloudflare.com
 DOMAIN,challenges.cloudflare.com
+
+# 控制面（link.fufeishangban.com）
 IP-CIDR,147.93.172.146/32,no-resolve
+
+# 隧道入口与中继节点（与 ffsb-doctor.sh SERVER_IPS 及本机 tun-excluded-routes 同步）
 IP-CIDR,54.179.22.95/32,no-resolve
 IP-CIDR,185.180.19.82/32,no-resolve
 IP-CIDR,185.180.19.201/32,no-resolve
@@ -10,9 +15,15 @@ IP-CIDR,18.136.150.190/32,no-resolve
 IP-CIDR,34.142.222.192/32,no-resolve
 IP-CIDR,18.141.28.61/32,no-resolve
 IP-CIDR,103.26.8.31/32,no-resolve
-IP-CIDR,100.64.0.0/10,no-resolve
-IP-CIDR,56.10.168.58/32,no-resolve
+
+# 历史/备用节点（含 lk-jcux.fufeishangban.com）
 IP-CIDR,46.137.223.142/32,no-resolve
+IP-CIDR,56.10.168.58/32,no-resolve
 IP-CIDR,168.138.173.107/32,no-resolve
+
+# CGNAT 网段（FFSB utun100 100.70.0.0/16 与 Tailscale 100.64.0.0/10）
+IP-CIDR,100.64.0.0/10,no-resolve
+
+# macOS FFSB 后台隧道进程（不放 GUI 进程，避免断线时绕过 Anthropic REJECT 防泄漏）
 PROCESS-NAME,/usr/local/bin/ffsb-service
 PROCESS-NAME,/Applications/FFSB.app/Contents/MacOS/ffsb-service
